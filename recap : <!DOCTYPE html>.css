@@ -1,0 +1,1520 @@
+recap : <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILENT FRACTURE — Innobyte 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:       #1A5CFF;
+  --blue-deep:  #0D3DB8;
+  --blue-pale:  #EEF3FF;
+  --blue-mid:   #C2D1FF;
+  --ink:        #0A0D1A;
+  --ink-soft:   #3A3F55;
+  --steel:      #8A90A8;
+  --border:     #DDE2EF;
+  --off:        #F7F8FC;
+  --white:      #FFFFFF;
+  --amber:      #E08000;
+  --amber-pale: #FFF4E0;
+  --green:      #007A56;
+  --green-pale: #E8F5F0;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width:100%; height:100%;
+  overflow:hidden;
+  background: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  cursor: none;
+}
+
+/* ─── CURSOR ─────────────────────────────────── */
+#cursor {
+  position:fixed; width:8px; height:8px; border-radius:50%;
+  background:var(--blue); pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%); transition:width .15s,height .15s;
+}
+#cursor-ring {
+  position:fixed; width:28px; height:28px; border-radius:50%;
+  border:1px solid rgba(26,92,255,.35); pointer-events:none; z-index:9998;
+  transform:translate(-50%,-50%); transition:left .08s,top .08s;
+}
+
+/* ─── CHROME ──────────────────────────────────── */
+#progress {
+  position:fixed; top:0; left:0; height:2px;
+  background:var(--blue); z-index:200;
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+}
+#logo {
+  position:fixed; top:24px; left:36px;
+  font-size:11px; letter-spacing:.3em; font-weight:600;
+  color:var(--steel); z-index:200;
+  text-transform:uppercase;
+}
+#logo b { color:var(--blue); font-weight:700; }
+#counter {
+  position:fixed; top:24px; right:36px;
+  font-size:11px; letter-spacing:.15em; color:var(--steel); z-index:200;
+  font-weight:500;
+}
+#counter b { color:var(--blue); font-weight:700; }
+
+/* ─── NAV ─────────────────────────────────────── */
+#nav {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:12px; z-index:200;
+}
+.nbtn {
+  width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--border); background:var(--white);
+  display:flex; align-items:center; justify-content:center;
+  cursor:none; font-size:14px; color:var(--steel);
+  transition:all .2s; user-select:none;
+}
+.nbtn:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-pale); }
+#dots { display:flex; gap:6px; align-items:center; }
+.dot {
+  width:5px; height:5px; border-radius:3px;
+  background:var(--border); cursor:none;
+  transition:all .3s;
+}
+.dot.on { background:var(--blue); width:16px; }
+
+/* ─── FADE OVERLAY ────────────────────────────── */
+#fade-overlay {
+  position:fixed; inset:0; z-index:100;
+  background:var(--white); opacity:0;
+  pointer-events:none;
+  transition:opacity .28s ease;
+}
+#fade-overlay.fade-in { opacity:1; pointer-events:all; }
+
+/* ─── SLIDES ──────────────────────────────────── */
+@keyframes driftPulseGrid {
+  0%   { background-position: 0px 0px, 0px 0px; }
+  100% { background-position: 32px 32px, 64px 32px; }
+}
+
+.slide {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  padding:80px 60px 80px;
+  opacity:0; pointer-events:none;
+  background-color:var(--white);
+  background-image: 
+    radial-gradient(rgba(138, 144, 168, 0.16) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(26, 92, 255, 0.08) 2px, transparent 2px);
+  background-size: 32px 32px, 64px 32px;
+  animation: driftPulseGrid 18s linear infinite;
+}
+.slide.active { opacity:1; pointer-events:all; }
+
+/* ─── ENTRY ANIMATIONS ────────────────────────── */
+@keyframes up { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fade { from{opacity:0} to{opacity:1} }
+
+.slide.active .a { animation:up .55s cubic-bezier(.2,.8,.3,1) both; }
+.slide.active .a1 { animation-delay:.08s }
+.slide.active .a2 { animation-delay:.18s }
+.slide.active .a3 { animation-delay:.28s }
+.slide.active .a4 { animation-delay:.38s }
+.slide.active .a5 { animation-delay:.48s }
+.slide.active .a6 { animation-delay:.58s }
+
+/* ─── SHARED ELEMENTS ─────────────────────────── */
+.eyebrow {
+  font-size:10px; letter-spacing:.4em; font-weight:600;
+  text-transform:uppercase; color:var(--blue);
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:20px;
+}
+.eyebrow::before { content:''; display:block; width:28px; height:1.5px; background:var(--blue); }
+
+.serif { font-family:'DM Serif Display', serif; }
+
+h-big {
+  display:block;
+  font-family:'DM Serif Display', serif;
+  line-height:.92; letter-spacing:-.025em;
+  color:var(--ink);
+}
+
+.body-text {
+  font-size:15px; line-height:1.9; color:var(--ink-soft); font-weight:400;
+  max-width:560px;
+}
+.body-text strong { color:var(--ink); font-weight:600; }
+
+.tag-line {
+  font-size:11px; letter-spacing:.25em; font-weight:600;
+  color:var(--steel); text-transform:uppercase;
+  display:inline-block; padding:8px 20px;
+  border:1px solid var(--border);
+  background:var(--white);
+}
+
+/* ─── FLOATING PARTICLES ─────────────────────── */
+.particles-canvas {
+  position:absolute; inset:0;
+  pointer-events:none; z-index:1;
+  overflow:hidden;
+}
+.particle {
+  position:absolute;
+  opacity:0;
+  animation:particleFloat linear infinite;
+}
+/* star shape */
+.p-star {
+  width:6px; height:6px;
+  background:transparent;
+}
+.p-star::before,.p-star::after {
+  content:'';position:absolute;
+  background:rgba(26,92,255,.25);
+}
+.p-star::before { left:2px;top:0;width:2px;height:6px; }
+.p-star::after  { left:0;top:2px;width:6px;height:2px; }
+
+/* tiny diamond */
+.p-diamond {
+  width:5px; height:5px;
+  background:rgba(26,92,255,.18);
+  transform:rotate(45deg);
+}
+/* tiny circle */
+.p-circle {
+  width:4px; height:4px;
+  border-radius:50%;
+  background:rgba(26,92,255,.2);
+}
+/* tiny ring */
+.p-ring {
+  width:7px; height:7px;
+  border-radius:50%;
+  border:1px solid rgba(26,92,255,.2);
+}
+/* tiny line */
+.p-line {
+  width:12px; height:1px;
+  background:rgba(26,92,255,.15);
+}
+
+@keyframes particleFloat {
+  0%   { opacity:0; transform:translateY(0)    rotate(var(--r0)); }
+  8%   { opacity:1; }
+  90%  { opacity:.6; }
+  100% { opacity:0; transform:translateY(-80px) rotate(var(--r1)); }
+}
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE 1 — COVER                                */
+/* ──────────────────────────────────────────────── */
+#s1 {
+  flex-direction:column; text-align:center;
+  justify-content:center;
+  gap:10px;
+  position:relative;
+  padding-top:72px;
+}
+#s1 .bg-dot {
+  position:absolute; inset:0; pointer-events:none;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size:28px 28px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 20%, transparent 80%);
+}
+#s1 .blue-glow {
+  position:absolute; width:600px; height:600px; border-radius:50%;
+  background:radial-gradient(circle, rgba(26,92,255,.07) 0%, transparent 65%);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+#s1 .eyebrow { justify-content:center; }
+#s1 .eyebrow::before { display:none; }
+#s1 h1 {
+  font-family:'DM Serif Display', serif;
+  font-size:clamp(80px,12vw,152px);
+  line-height:.86; letter-spacing:-.012em;
+  color:var(--ink); position:relative; z-index:2;
+  width:min(920px,100%);
+  text-align:center;
+  margin:2px auto 0;
+}
+#s1 h1 em { color:var(--blue); font-style:normal; }
+#s1 .sub {
+  font-size:14px; color:var(--steel);
+  letter-spacing:.18em; margin-top:8px;
+  font-weight:400; position:relative; z-index:2;
+}
+#s1 .tag-line { margin-top:34px; position:relative; z-index:2; letter-spacing:.32em; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDES 2-4 — STORY (split layout)              */
+/* ──────────────────────────────────────────────── */
+.story {
+  align-items:stretch;
+  gap:0;
+  padding:0;
+}
+.story-left {
+  flex:1; display:flex; flex-direction:column;
+  justify-content:center; padding:80px 64px;
+  border-right:1px solid var(--border);
+}
+.story-right {
+  width:38%; display:flex; align-items:center;
+  justify-content:center;
+  background:var(--off);
+  position:relative;
+}
+
+.error-popup {
+  position:absolute;
+  top:28px;
+  right:28px;
+  z-index:3;
+  width:min(300px, calc(100% - 56px));
+  padding:18px 20px;
+  border:1px solid rgba(220,38,38,.25);
+  background:linear-gradient(180deg, rgba(254,242,242,.95), rgba(255,255,255,.98));
+  box-shadow:0 18px 40px rgba(220,38,38,.2);
+  border-radius:18px;
+  opacity:0;
+  transform:translate(18px,-10px) scale(.94);
+  pointer-events:none;
+}
+#s2.active .error-popup { animation:errorAppear 1.2s cubic-bezier(.22,1,.36,1) var(--err-dly, .16s) both; }
+.error-kicker {
+  display:flex; align-items:center; gap:8px;
+  font-size:10px; letter-spacing:.34em; font-weight:700;
+  text-transform:uppercase; color:#DC2626;
+}
+.error-kicker::before {
+  content:'';
+  width:8px; height:8px; border-radius:50%;
+  background:#DC2626;
+  box-shadow:0 0 0 6px rgba(220,38,38,.15);
+  flex-shrink:0;
+}
+.error-title {
+  margin-top:10px;
+  font-family:'DM Serif Display', serif;
+  font-size:clamp(28px,3.2vw,42px);
+  line-height:.94;
+  letter-spacing:-.02em;
+  color:var(--ink);
+}
+.error-desc {
+  margin-top:8px;
+  font-size:13px;
+  line-height:1.6;
+  color:var(--ink-soft);
+}
+
+@keyframes errorAppear {
+  0%   { opacity:0; transform:translate(30px,-20px) scale(.85); filter:blur(8px); }
+  60%  { opacity:1; transform:translate(-4px,4px) scale(1.03); filter:blur(0); }
+  80%  { transform:translate(2px,-2px) scale(.98); }
+  100% { opacity:1; transform:translate(0,0) scale(1); filter:blur(0); }
+}
+
+.story-h {
+  font-family:'DM Serif Display', serif;
+  font-size:clamp(48px,6.5vw,88px);
+  line-height:.9; letter-spacing:-.03em;
+  margin-bottom:32px; color:var(--ink);
+}
+.story-h em { color:var(--blue); font-style:normal; }
+
+/* virus animation */
+@keyframes rpulse { 0%,100%{opacity:.12;transform:translate(-50%,-50%) scale(1)} 50%{opacity:.3;transform:translate(-50%,-50%) scale(1.04)} }
+@keyframes beat { 0%,100%{box-shadow:0 0 16px rgba(26,92,255,.4)} 50%{box-shadow:0 0 40px rgba(26,92,255,.7)} }
+.v-wrap { position:relative; width:220px; height:220px; }
+.v-ring {
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(26,92,255,.3);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  animation:rpulse 3s ease-in-out infinite;
+}
+.v-ring:nth-child(1){width:60px;height:60px;animation-delay:0s}
+.v-ring:nth-child(2){width:104px;height:104px;animation-delay:.4s}
+.v-ring:nth-child(3){width:154px;height:154px;animation-delay:.8s}
+.v-ring:nth-child(4){width:204px;height:204px;animation-delay:1.2s}
+.v-core {
+  position:absolute; width:28px; height:28px; border-radius:50%;
+  background:var(--blue); top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  animation:beat 2s ease-in-out infinite;
+}
+
+/* network animation */
+@keyframes npulse { 0%,100%{r:5} 50%{r:8} }
+@keyframes lpulse { 0%,100%{opacity:.15} 50%{opacity:.6} }
+.nn { animation:npulse 2s ease-in-out infinite; }
+.nl { animation:lpulse 2.5s ease-in-out infinite; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE 4 — COST GRID                            */
+/* ──────────────────────────────────────────────── */
+.cost-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+  background:var(--border); margin-top:36px;
+  width:100%; max-width:860px;
+  position:relative; z-index:2;
+}
+.cost-cell {
+  background:var(--white); padding:28px 24px;
+  display:flex; flex-direction:column;
+  border-top:2px solid transparent;
+  transition:border-color .25s;
+}
+.cost-cell:nth-child(1){border-top-color:var(--blue)}
+.cost-cell:nth-child(2){border-top-color:var(--amber)}
+.cost-cell:nth-child(3){border-top-color:var(--steel)}
+.cost-cell:nth-child(4){border-top-color:var(--blue-deep)}
+.cost-cell:nth-child(5){border-top-color:var(--amber)}
+.cost-cell:nth-child(6){border-top-color:var(--ink)}
+.cost-label {
+  font-size:10px; letter-spacing:.3em; text-transform:uppercase;
+  color:var(--steel); margin-bottom:10px; font-weight:600;
+}
+.cost-val {
+  font-family:'DM Serif Display',serif;
+  font-size:48px; line-height:1; letter-spacing:-.03em;
+  color:var(--ink);
+}
+.cost-sub { font-size:12px; color:var(--steel); margin-top:8px; line-height:1.65; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE 5 — PROBLEMATIQUE (centred)              */
+/* ──────────────────────────────────────────────── */
+#s5 { flex-direction:column; text-align:center; }
+#s5 .eyebrow { justify-content:center; }
+#s5 .eyebrow::before { display:none; }
+#s5 .big-q {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(26px,3.2vw,44px);
+  line-height:1.25; letter-spacing:-.02em;
+  max-width:760px; color:var(--ink);
+  font-style:italic;
+  position:relative; z-index:2;
+}
+#s5 .big-q em { color:var(--blue); font-style:normal; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE 6 — SUB-PROBLEMATIQUES (3 columns)       */
+/* ──────────────────────────────────────────────── */
+#s6 { flex-direction:column; text-align:center; }
+#s6 .eyebrow { justify-content:center; }
+#s6 .eyebrow::before { display:none; }
+.three-col { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); width:100%; max-width:860px; margin-top:44px;
+  position:relative; z-index:2;
+}
+.three-col-item { background:var(--white); padding:36px 28px; text-align:left; }
+.col-num {
+  font-family:'DM Serif Display',serif;
+  font-size:52px; color:rgba(26,92,255,.1);
+  line-height:1; margin-bottom:12px;
+}
+.col-label {
+  font-size:10px; letter-spacing:.3em; font-weight:700;
+  text-transform:uppercase; color:var(--blue); margin-bottom:10px;
+}
+.col-title { font-size:16px; font-weight:600; color:var(--ink); margin-bottom:10px; }
+.col-desc { font-size:13px; color:var(--steel); line-height:1.8; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE 7 — OUR SOLUTION                         */
+/* ──────────────────────────────────────────────── */
+#s7 { flex-direction:column; align-items:center; text-align:center; }
+#s7 .eyebrow { justify-content:center; }
+#s7 .eyebrow::before { display:none; }
+.sol-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; width:100%; max-width:900px; margin-top:44px;
+  position:relative; z-index:2;
+}
+.sol-card {
+  border:1px solid var(--border); padding:32px 24px;
+  text-align:left; position:relative;
+  background:var(--white);
+  transition:border-color .25s, background .25s;
+}
+.sol-card:hover { border-color:var(--blue); background:var(--blue-pale); }
+.sol-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--blue);
+}
+.sol-icon { font-size:24px; margin-bottom:16px; }
+.sol-title {
+  font-size:11px; letter-spacing:.2em; font-weight:700;
+  text-transform:uppercase; color:var(--blue); margin-bottom:8px;
+}
+.sol-body { font-size:13px; color:var(--steel); line-height:1.75; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE 8 — PRODUCT / ARCHITECTURE               */
+/* ──────────────────────────────────────────────── */
+#s8 { flex-direction:column; align-items:center; text-align:center; }
+#s8 .eyebrow { justify-content:center; }
+#s8 .eyebrow::before { display:none; }
+.arch-row { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; width:100%; max-width:780px; margin-top:36px;
+  position:relative; z-index:2;
+}
+.arch-block {
+  border:1px solid var(--border); padding:24px 22px; text-align:left;
+  background:var(--white); transition:border-color .25s;
+}
+.arch-block:hover { border-color:var(--blue-mid); }
+.arch-layer {
+  font-size:10px; letter-spacing:.3em; font-weight:600;
+  text-transform:uppercase; color:var(--steel); margin-bottom:10px;
+}
+.arch-name { font-size:14px; font-weight:600; color:var(--ink); margin-bottom:12px; }
+.arch-chips { display:flex; flex-wrap:wrap; gap:7px; }
+.chip {
+  padding:4px 12px; border:1px solid var(--border);
+  font-size:11px; color:var(--steel); border-radius:2px;
+  letter-spacing:.02em; font-weight:500;
+}
+.chip.hi { border-color:var(--blue-mid); color:var(--blue); background:var(--blue-pale); }
+.flow-row { display:flex; gap:0; margin-top:28px; width:100%; max-width:780px;
+  position:relative; z-index:2;
+}
+.flow-item {
+  flex:1; padding:16px 14px; text-align:center;
+  border:1px solid var(--border); border-left:none; position:relative;
+}
+.flow-item:first-child { border-left:1px solid var(--border); }
+.flow-item::after {
+  content:'→'; position:absolute; right:-10px; top:50%;
+  transform:translateY(-50%); font-size:12px;
+  color:var(--blue-mid); z-index:2;
+}
+.flow-item:last-child::after { display:none; }
+.flow-n { font-size:10px; letter-spacing:.2em; color:var(--steel); text-transform:uppercase; margin-bottom:4px; }
+.flow-v { font-size:12px; font-weight:600; color:var(--ink); }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE FEAT — KEY FEATURES (icon grid)           */
+#s-feat { flex-direction:column; align-items:center; text-align:center; position:relative; }
+.feat-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  width:min(960px,90vw);
+  margin-top:28px;
+  position:relative; z-index:2;
+}
+.feat-card {
+  background:var(--off);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px 16px 18px;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  transition:border-color .2s;
+}
+.feat-card:hover { border-color:var(--blue); }
+.feat-icon {
+  width:42px; height:42px; border-radius:10px;
+  background:var(--blue); display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+}
+.feat-name { font-size:13px; font-weight:600; color:var(--ink); line-height:1.3; }
+.feat-desc { font-size:11.5px; color:var(--steel); line-height:1.4; }
+
+/*  SLIDE VALUE — WHY THIS MATTERS                  */
+#s-value { flex-direction:column; align-items:center; text-align:center; position:relative; background:var(--ink); }
+#s-value .eyebrow { color:var(--blue-mid); }
+#s-value .eyebrow::before { background:var(--blue); }
+#s-value .val-title { font-family:'DM Serif Display',serif; font-size:clamp(38px,5.5vw,68px); line-height:.9; letter-spacing:-.03em; color:var(--white); margin:12px 0 32px; position:relative; z-index:2; }
+#s-value .val-title span { color:var(--blue); }
+.val-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  width:min(920px,88vw);
+  position:relative; z-index:2;
+}
+.val-item {
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;
+  padding:22px 20px;
+  text-align:left;
+  display:flex; flex-direction:column; gap:8px;
+}
+.val-emoji { font-size:26px; }
+.val-head { font-size:15px; font-weight:700; color:var(--white); }
+.val-sub { font-size:13px; color:rgba(255,255,255,.55); line-height:1.45; }
+
+/*  DEMO SLIDES                                     */
+/* ──────────────────────────────────────────────── */
+.demo {
+  flex-direction:column; align-items:stretch;
+  padding:60px 72px;
+}
+.demo-hdr {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:24px;
+}
+.demo-num {
+  font-family:'DM Serif Display',serif;
+  font-size:80px; color:rgba(0,0,0,.05);
+  line-height:1; letter-spacing:-.03em;
+  font-weight:400;
+}
+.demo-title {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(32px,4vw,52px);
+  letter-spacing:-.02em; color:var(--ink);
+  margin:6px 0 0;
+}
+.demo-title span { color:var(--blue); }
+.vid-box {
+  flex:1; border:1px solid var(--border);
+  background:var(--off); position:relative;
+  display:flex; align-items:center; justify-content:center;
+  min-height:320px; overflow:hidden;
+}
+.vid-box video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.vid-ph {
+  display:flex; flex-direction:column; align-items:center;
+  gap:14px; pointer-events:none;
+}
+.vid-ph-icon {
+  width:64px; height:64px; border-radius:50%;
+  border:1px solid var(--border); background:var(--white);
+  display:flex; align-items:center; justify-content:center;
+}
+.vid-ph-label { font-size:12px; color:var(--steel); letter-spacing:.15em; text-transform:uppercase; }
+/* corner brackets */
+.vid-box::before,.vid-box::after { content:''; position:absolute; width:18px; height:18px; pointer-events:none; }
+.vid-box::before { top:0;left:0; border-top:1.5px solid var(--blue); border-left:1.5px solid var(--blue); }
+.vid-box::after  { bottom:0;right:0; border-bottom:1.5px solid var(--blue); border-right:1.5px solid var(--blue); }
+
+.demo-desc { margin-top:16px; font-size:13px; color:var(--steel); line-height:1.75; }
+.demo-desc strong { color:var(--ink); font-weight:600; }
+
+/* ──────────────────────────────────────────────── */
+/*  SLIDE CLOSE                                     */
+/* ──────────────────────────────────────────────── */
+#s-end {
+  flex-direction:column; text-align:center; align-items:center;
+  position:relative;
+}
+#s-end .bg-dot {
+  position:absolute; inset:0; pointer-events:none;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size:28px 28px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 20%, transparent 80%);
+}
+#s-end h2 {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(60px,10vw,128px);
+  line-height:.88; letter-spacing:-.035em;
+  color:var(--ink); position:relative; z-index:2;
+}
+#s-end h2 span { color:var(--blue); }
+#s-end .sub {
+  font-size:15px; color:var(--steel); max-width:440px;
+  line-height:1.85; margin-top:28px; position:relative; z-index:2;
+}
+#s-end .credit {
+  margin-top:48px; font-size:11px; letter-spacing:.25em;
+  color:var(--steel); text-transform:uppercase; position:relative; z-index:2;
+  font-weight:500;
+}
+#s-end .credit b { color:var(--ink); font-weight:700; }
+
+/* ──────────────────────────────────────────────── */
+/*  FLOATING SHAPES SYSTEM                         */
+/* ──────────────────────────────────────────────── */
+@keyframes floatUp {
+  0%   { opacity:0; transform:translate(0,0) rotate(var(--rot0,0deg)) scale(.8); }
+  10%  { opacity:var(--max-op,.22); }
+  85%  { opacity:var(--max-op,.22); }
+  100% { opacity:0; transform:translate(var(--dx,0px),var(--dy,-60px)) rotate(var(--rot1,30deg)) scale(1); }
+}
+@keyframes floatDrift {
+  0%   { opacity:0; transform:translate(0,0) rotate(var(--rot0,0deg)); }
+  12%  { opacity:var(--max-op,.18); }
+  88%  { opacity:var(--max-op,.18); }
+  100% { opacity:0; transform:translate(var(--dx,10px),var(--dy,-50px)) rotate(var(--rot1,20deg)); }
+}
+
+.shape-layer {
+  position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden;
+}
+.fs {
+  position:absolute;
+  animation: floatUp var(--dur,8s) var(--delay,0s) ease-in-out infinite;
+  will-change:transform,opacity;
+}
+
+/* 4-pointed star */
+.fs-star svg { display:block; }
+
+/* cross / plus */
+.fs-cross {
+  width:8px; height:8px; position:relative;
+}
+.fs-cross::before,.fs-cross::after {
+  content:''; position:absolute; background:currentColor; border-radius:1px;
+}
+.fs-cross::before { width:2px; height:100%; left:3px; top:0; }
+.fs-cross::after  { width:100%; height:2px; left:0; top:3px; }
+
+/* small square */
+.fs-sq {
+  width:5px; height:5px; border:1.5px solid currentColor;
+}
+
+/* tiny triangle */
+.fs-tri {
+  width:0; height:0;
+  border-left:4px solid transparent;
+  border-right:4px solid transparent;
+  border-bottom:7px solid currentColor;
+  background:transparent !important;
+}
+
+/* dot */
+.fs-dot {
+  width:4px; height:4px; border-radius:50%; background:currentColor;
+}
+
+/* ring */
+.fs-ring {
+  width:8px; height:8px; border-radius:50%;
+  border:1.5px solid currentColor; background:transparent !important;
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="progress"></div>
+<div id="logo">Innobyte <b>/</b> 2026</div>
+<div id="counter"><b id="cn">01</b> / <span id="ct">15</span></div>
+<div id="fade-overlay"></div>
+
+<div id="presentation">
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S1 — COVER                               -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="bg-dot"></div>
+    <div class="blue-glow"></div>
+    <div class="shape-layer" id="sl-s1"></div>
+    <p class="eyebrow a a1" style="position:relative;z-index:2">🛡 Hackathon Innobyte 2026</p>
+    <h1 class="a a2">SILENT<br><em>FRACTURE</em></h1>
+    <p class="sub a a3">Incident Reporting &amp; Response System</p>
+    <div class="tag-line a a4">Team Innobyte</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S2 — ACT I: PATIENT ZERO                 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide story" id="s2">
+    <div class="story-left" >
+      <div class="shape-layer" id="sl-s2"></div>
+      <p class="eyebrow a a1" style="position:relative;z-index:2">Act I — Patient Zero</p>
+      <h2 class="story-h a a2">The Virus<br><em>Has Entered.</em></h2>
+      <p class="body-text a a3">
+        It is <strong>09:14 AM</strong>. An employee opens a routine email.<br>
+        One link. One click.<br><br>
+        A <strong>silent ransomware</strong> begins mapping the company's<br>
+        network — file by file, server by server.<br><br>
+        The employee hesitates. Nobody knows who to tell.<br>
+        <strong>That silence just cost everything that follows.</strong>
+      </p>
+    </div>
+    <div class="story-right a a4">
+      <div class="shape-layer" id="sl-s2r"></div>
+      <div class="error-popup" style="--err-dly:0.16s;">
+        <div class="error-kicker">SYSTEM ERROR</div>
+        <div class="error-title">No reporting path detected.</div>
+        <div class="error-desc">The incident exists, but the workflow to raise it does not.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:1.4s; top:120px; right:-15px; transform:scale(0.95); opacity:0.9;">
+        <div class="error-kicker">CRITICAL</div>
+        <div class="error-title">Lateral Movement</div>
+        <div class="error-desc">Unauthorized access across 3 internal subnets.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:2.2s; top:210px; right:40px; transform:scale(0.9); opacity:0.85;">
+        <div class="error-kicker">FATAL</div>
+        <div class="error-title">Data Exfiltration</div>
+        <div class="error-desc">450GB archive compressed and departing.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:2.8s; top:50px; right:85px; transform:scale(0.85); opacity:0.75; z-index:4;">
+        <div class="error-kicker">ALERT</div>
+        <div class="error-title">Admin Compromised</div>
+        <div class="error-desc">Root access granted to unknown MAC address.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:3.3s; top:290px; right:-5px; transform:scale(0.92); opacity:0.9; z-index:5;">
+        <div class="error-kicker">BREACH</div>
+        <div class="error-title">Firewall Bypassed</div>
+        <div class="error-desc">External payload received on port 443.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:3.7s; top:160px; right:75px; transform:scale(0.98); opacity:0.95; z-index:6;">
+        <div class="error-kicker">SYSTEM OFFLINE</div>
+        <div class="error-title">Encryption Commenced</div>
+        <div class="error-desc">Local servers unresponsive. Pay ransom.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:4.2s; top:360px; right:60px; transform:scale(1.05); opacity:0.98; z-index:7;">
+        <div class="error-kicker">EMERGENCY</div>
+        <div class="error-title">Database Wiped</div>
+        <div class="error-desc">Active Directory and backups deleted.</div>
+      </div>
+      <div class="error-popup" style="--err-dly:4.6s; top:-10px; right:15px; transform:scale(1.1); opacity:1; z-index:8;">
+        <div class="error-kicker">TOTAL FAILURE</div>
+        <div class="error-title">Operations Halted</div>
+        <div class="error-desc">Global network taken offline forcefully.</div>
+      </div>
+      <div class="v-wrap" style="position:relative;z-index:2">
+        <div class="v-ring"></div><div class="v-ring"></div>
+        <div class="v-ring"></div><div class="v-ring"></div>
+        <div class="v-core"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S3 — ACT II: SPREAD                      -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide story" id="s3">
+    <div class="story-left" >
+      <div class="shape-layer" id="sl-s3"></div>
+      <p class="eyebrow a a1" style="--blue:#E08000;color:var(--amber);position:relative;z-index:2">
+        <span style="display:block;width:28px;height:1.5px;background:var(--amber);margin-right:10px;flex-shrink:0"></span>
+        Act II — Propagation
+      </p>
+      <h2 class="story-h a a2">72 Hours<br><em style="color:var(--amber)">Of Silence.</em></h2>
+      <p class="body-text a a3">
+        No workflow, no channel, no protocol —<br>information <strong>doesn't flow</strong>.<br><br>
+        In <strong>3 days</strong>, the virus has moved laterally across<br>
+        <strong>14 machines</strong>. Credentials of 3 admins compromised.<br>
+        Management still unaware.<br><br>
+        This isn't negligence.<br>
+        It's the <strong>absence of a path</strong> to report.
+      </p>
+    </div>
+    <div class="story-right a a4" >
+      <div class="shape-layer" id="sl-s3r"></div>
+      <svg width="260" height="260" viewBox="0 0 260 260" style="position:relative;z-index:2;overflow:visible">
+        <defs>
+          <g id="pc-icon">
+            <rect x="-14" y="-10" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+            <line x1="-16" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M-6,8 L6,8 L8,13 L-8,13 Z" fill="currentColor"/>
+          </g>
+          <g id="pc-error">
+            <use href="#pc-icon" style="color:var(--amber)" />
+            <circle cx="0" cy="-2" r="7" fill="var(--amber)" stroke="#fff" stroke-width="1.5"/>
+            <text x="0" y="2" font-size="10" fill="white" font-weight="bold" text-anchor="middle" font-family="sans-serif">!</text>
+          </g>
+          <g id="pc-safe">
+            <use href="#pc-icon" style="color:#1A5CFF" />
+          </g>
+        </defs>
+
+        <line class="nl" x1="130" y1="130" x2="52" y2="66"  stroke="#1A5CFF" stroke-width="1.5" style="animation-delay:.1s"/>
+        <line class="nl" x1="130" y1="130" x2="208" y2="66" stroke="#1A5CFF" stroke-width="1.5" style="animation-delay:.3s"/>
+        <line class="nl" x1="130" y1="130" x2="70"  y2="196" stroke="#E08000" stroke-width="1.5" style="animation-delay:.5s"/>
+        <line class="nl" x1="130" y1="130" x2="190" y2="196" stroke="#E08000" stroke-width="1.5" style="animation-delay:.7s"/>
+        <line class="nl" x1="130" y1="130" x2="130" y2="34"  stroke="#1A5CFF" stroke-width="1.5" style="animation-delay:.2s"/>
+        <line class="nl" x1="70"  y1="196" x2="36"  y2="240" stroke="#E08000" stroke-width="1.5" style="animation-delay:.9s"/>
+        <line class="nl" x1="190" y1="196" x2="224" y2="240" stroke="#E08000" stroke-width="1.5" style="animation-delay:1.1s"/>
+
+        <!-- The Patient Zero PC -->
+        <g class="nn" transform="translate(130,130)" style="animation-delay:0s">
+          <circle r="22" fill="var(--amber)" opacity="0.15" />
+          <use href="#pc-error" />
+        </g>
+        
+        <!-- Infected PCs -->
+        <g class="nn" transform="translate(70,196)" style="animation-delay:.4s">
+          <use href="#pc-error" transform="scale(0.8)" />
+        </g>
+        <g class="nn" transform="translate(190,196)" style="animation-delay:.6s">
+          <use href="#pc-error" transform="scale(0.8)" />
+        </g>
+        <g class="nn" transform="translate(36,240)" style="animation-delay:.8s">
+          <use href="#pc-error" transform="scale(0.65)" />
+        </g>
+        <g class="nn" transform="translate(224,240)" style="animation-delay:1s">
+          <use href="#pc-error" transform="scale(0.65)" />
+        </g>
+
+        <!-- Safe PCs -->
+        <g class="nn" transform="translate(52,66)" style="animation-delay:.2s">
+          <use href="#pc-safe" transform="scale(0.8)" />
+        </g>
+        <g class="nn" transform="translate(208,66)" style="animation-delay:.5s">
+          <use href="#pc-safe" transform="scale(0.8)" />
+        </g>
+        <g class="nn" transform="translate(130,34)" style="animation-delay:.9s">
+          <use href="#pc-safe" transform="scale(0.8)" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S4 — ACT III: COST (full width centred)  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s4" style="flex-direction:column;align-items:center;text-align:center;">
+    <div class="shape-layer" id="sl-s4"></div>
+    
+    <style>
+      .s4-anim-wrap {
+        display:flex; flex-direction:column; align-items:center; width:100%;
+        opacity:0;
+        position:relative; z-index:10;
+      }
+      @keyframes riseToCenter {
+        0%   { transform:translateY(60vh); opacity:0; filter:blur(8px); }
+        30%  { opacity:1; filter:blur(0); }
+        100% { transform:translateY(0); opacity:1; filter:blur(0); }
+      }
+      #s4.active .s4-anim-wrap {
+        animation: riseToCenter 2.8s cubic-bezier(.16, 1, .3, 1) .2s both;
+      }
+    </style>
+
+    <div class="s4-anim-wrap">
+      <p class="eyebrow" style="justify-content:center;position:relative;z-index:2"><span style="display:none"></span>Act III — The Impact</p>
+      <h2 class="serif" style="font-size:clamp(44px,6vw,80px);line-height:.9;letter-spacing:-.03em;color:var(--ink);position:relative;z-index:2">The Price<br><span style="color:var(--blue)">Of Silence.</span></h2>
+      <div class="cost-grid">
+      <div class="cost-cell">
+        <div class="cost-label">Critical Window</div>
+        <div class="cost-val">4<span style="font-size:20px;color:var(--steel);font-family:'DM Sans',sans-serif">min</span></div>
+        <div class="cost-sub">Maximum delay before lateral propagation becomes uncontrollable.</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-label">Damage Amplification</div>
+        <div class="cost-val" style="font-size:40px">∞ ×</div>
+        <div class="cost-sub">Every hour of silence exponentially multiplies the impact.</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-label">Algerian Law</div>
+        <div class="cost-val" style="font-size:34px">18-07</div>
+        <div class="cost-sub">Severe legal sanctions for absence of documentation and reporting.</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-label">Root Cause #1</div>
+        <div class="cost-val" style="font-size:30px">FEAR</div>
+        <div class="cost-sub">The employee fears blame. No safe channel to report.</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-label">Root Cause #2</div>
+        <div class="cost-val" style="font-size:30px">FRICTION</div>
+        <div class="cost-sub">Even willing reporters face a process too complex to navigate.</div>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-label">Result</div>
+        <div class="cost-val" style="font-size:30px">CHAOS</div>
+        <div class="cost-sub">Total panic, operational shutdown, organisational paralysis.</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S5 — CENTRAL QUESTION                    -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s5" >
+    <div class="shape-layer" id="sl-s5"></div>
+    <div style="position:absolute;font-family:'DM Serif Display',serif;font-size:320px;color:rgba(26,92,255,.04);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;line-height:1;z-index:1">?</div>
+    <p class="eyebrow a a1" style="justify-content:center;margin-bottom:28px;position:relative;z-index:2">Central Question</p>
+    <p class="big-q a a2">
+      How do we design a <em>workflow</em> that eliminates<br>
+      the friction and <em>fear</em> of incident reporting,<br>
+      while guaranteeing an <em>immutable audit trail</em><br>
+      compliant with Law 18-07?
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S6 — SUB-PROBLEMATIQUES                  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s6" >
+    <div class="shape-layer" id="sl-s6"></div>
+    <p class="eyebrow a a1" style="justify-content:center;position:relative;z-index:2">Three Root Problems</p>
+    <h2 class="serif a a2" style="font-size:clamp(36px,4.5vw,60px);line-height:.92;letter-spacing:-.03em;text-align:center;position:relative;z-index:2">
+      Why Doesn't <span style="color:var(--blue)">Reporting Happen?</span>
+    </h2>
+    <div class="three-col a a3">
+      <div class="three-col-item">
+        <div class="col-num">01</div>
+        <div class="col-label">Fear</div>
+        <div class="col-title">Blame Culture</div>
+        <div class="col-desc">Employees fear retaliation. Reporting feels like self-incrimination. Anonymity is not offered, so the default choice is silence.</div>
+      </div>
+      <div class="three-col-item">
+        <div class="col-num">02</div>
+        <div class="col-label">Friction</div>
+        <div class="col-title">No Clear Path</div>
+        <div class="col-desc">When motivated, employees face unclear channels. Who to tell? Which form? Which system? Complexity kills intent.</div>
+      </div>
+      <div class="three-col-item">
+        <div class="col-num">03</div>
+        <div class="col-label">Compliance</div>
+        <div class="col-title">Audit Gap</div>
+        <div class="col-desc">Post-incident, there is no record. No timestamps. No trail. Regulators demand what doesn't exist. Legal exposure follows.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S7 — OUR SOLUTION                        -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s7" >
+    <div class="shape-layer" id="sl-s7"></div>
+    <p class="eyebrow a a1" style="justify-content:center;position:relative;z-index:2">Our Solution</p>
+    <h2 class="serif a a2" style="font-size:clamp(36px,5vw,68px);line-height:.92;letter-spacing:-.03em;text-align:center;position:relative;z-index:2">
+      Silent Fracture<br><span style="color:var(--blue);font-size:.75em">— Three Pillars</span>
+    </h2>
+    <div class="sol-row a a3">
+      <div class="sol-card">
+        <div class="sol-icon">📡</div>
+        <div class="sol-title">Reporting Surface</div>
+        <div class="sol-body">Anonymous form, accessible in under 60 seconds from any device via QR code. Zero login required. Zero friction.</div>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">⚡</div>
+        <div class="sol-title">Automated Triage</div>
+        <div class="sol-body">Severity classification — Low / Medium / Critical — with automatic routing and instant Slack notification to the right team.</div>
+      </div>
+      <div class="sol-card">
+        <div class="sol-icon">🔒</div>
+        <div class="sol-title">Immutable Audit Trail</div>
+        <div class="sol-body">Every action timestamped. Append-only. CSV export ready. Fully compliant with Law 18-07 by design.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S8 — THE PRODUCT / ARCHITECTURE          -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s8" >
+    <div class="shape-layer" id="sl-s8"></div>
+    <p class="eyebrow a a1" style="justify-content:center;position:relative;z-index:2">The Product</p>
+    <h2 class="serif a a2" style="font-size:clamp(34px,4.5vw,60px);line-height:.92;letter-spacing:-.03em;text-align:center;position:relative;z-index:2">
+      Technical<br><span style="color:var(--blue)">Architecture</span>
+    </h2>
+    <div class="arch-row a a3">
+      <div class="arch-block">
+        <div class="arch-layer">Layer 01 — Frontend</div>
+        <div class="arch-name">Interface</div>
+        <div class="arch-chips">
+          <span class="chip hi">Next.js 14</span>
+          <span class="chip hi">TypeScript</span>
+          <span class="chip">Tailwind CSS</span>
+          <span class="chip">App Router</span>
+        </div>
+      </div>
+      <div class="arch-block">
+        <div class="arch-layer">Layer 02 — Data</div>
+        <div class="arch-name">Database &amp; Realtime</div>
+        <div class="arch-chips">
+          <span class="chip hi">Supabase</span>
+          <span class="chip">PostgreSQL</span>
+          <span class="chip hi">Realtime WS</span>
+        </div>
+      </div>
+      <div class="arch-block">
+        <div class="arch-layer">Layer 03 — Alerts &amp; Deploy</div>
+        <div class="arch-name">Notifications</div>
+        <div class="arch-chips">
+          <span class="chip hi">Slack Webhooks</span>
+          <span class="chip hi">Vercel</span>
+          <span class="chip">GitHub CI/CD</span>
+        </div>
+      </div>
+      <div class="arch-block">
+        <div class="arch-layer">Layer 04 — Screens</div>
+        <div class="arch-name">MVP — 3 Views</div>
+        <div class="arch-chips">
+          <span class="chip">/report</span>
+          <span class="chip">/dashboard</span>
+          <span class="chip">/audit</span>
+        </div>
+      </div>
+    </div>
+    <div class="flow-row a a4">
+      <div class="flow-item"><div class="flow-n">Step 1</div><div class="flow-v">QR Scan</div></div>
+      <div class="flow-item"><div class="flow-n">Step 2</div><div class="flow-v">Report Submitted</div></div>
+      <div class="flow-item"><div class="flow-n">Step 3</div><div class="flow-v">Auto Triage</div></div>
+      <div class="flow-item"><div class="flow-n">Step 4</div><div class="flow-v">Slack Alert</div></div>
+      <div class="flow-item"><div class="flow-n">Step 5</div><div class="flow-v">Audit Logged</div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S-FEAT — KEY FEATURES                    -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s-feat">
+    <div class="shape-layer" id="sl-sfeat"></div>
+    <style>
+      .s9-anim-wrap {
+        display:flex; flex-direction:column; align-items:center; width:100%;
+        opacity:0;
+        position:relative; z-index:10;
+      }
+      @keyframes riseToCenterS9 {
+        0%   { transform:translateY(80vh); opacity:0; filter:blur(8px); }
+        40%  { opacity:1; filter:blur(0); }
+        100% { transform:translateY(-45vh); opacity:1; filter:blur(0); }
+      }
+      #s-feat.active .s9-anim-wrap {
+        animation: riseToCenterS9 2.8s cubic-bezier(.16, 1, .3, 1) .2s both;
+      }
+    </style>
+    <div class="s9-anim-wrap">
+      <p class="eyebrow" style="justify-content:center;position:relative;z-index:2">What We Built</p>
+      <h2 class="serif" style="font-size:clamp(34px,4.5vw,58px);line-height:.92;letter-spacing:-.03em;text-align:center;position:relative;z-index:2">
+        Key <span style="color:var(--blue)">Features</span>
+      </h2>
+      <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">📝</div>
+        <div class="feat-name">Simple Reporting Interface</div>
+        <div class="feat-desc">Submit in under 60 seconds. No login. Anonymous option available.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔔</div>
+        <div class="feat-name">Real-Time Alerts</div>
+        <div class="feat-desc">Instant Slack notifications. Critical incidents trigger immediate escalation.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-name">Automated Triage</div>
+        <div class="feat-desc">AI-assisted severity detection: Low / Medium / Critical — auto-classified.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📍</div>
+        <div class="feat-name">Smart Routing</div>
+        <div class="feat-desc">Incidents assigned to the right team instantly. Escalation if unacknowledged.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📋</div>
+        <div class="feat-name">Response Playbooks</div>
+        <div class="feat-desc">Step-by-step guided actions per incident type. Removes guesswork.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-name">Secure Audit Logs</div>
+        <div class="feat-desc">Immutable, append-only trail. CSV export. Law 18-07 compliant by design.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">👁</div>
+        <div class="feat-name">Monitoring Dashboard</div>
+        <div class="feat-desc">Live feed of incidents, statuses, and severity heatmap for admins.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔑</div>
+        <div class="feat-name">Role-Based Access</div>
+        <div class="feat-desc">Reporter, Responder, Admin — each sees only what they need.</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  DEMO 1 — Report Form                     -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide demo" id="d1">
+    <div class="demo-hdr">
+      <div>
+        <p class="eyebrow a a1">Demo · 1 of 5</p>
+        <h3 class="demo-title a a2">The <span>Report</span> Form</h3>
+      </div>
+      <div class="demo-num a a1">01</div>
+    </div>
+    <div class="vid-box a a3">
+      <video src="demo-report.mp4" controls playsinline preload="none" onerror="this.style.display='none'"></video>
+      <div class="vid-ph">
+        <div class="vid-ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A90A8" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="vid-ph-label">demo-report.mp4</div>
+      </div>
+    </div>
+    <p class="demo-desc a a4"><strong>Anonymous incident reporting in under 60 seconds.</strong> Any device, any browser — scan the QR code and submit. No login required.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  DEMO 2 — Live Dashboard                  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide demo" id="d2">
+    <div class="demo-hdr">
+      <div>
+        <p class="eyebrow a a1" style="color:var(--amber)">Demo · 2 of 5</p>
+        <h3 class="demo-title a a2">Live <span style="color:var(--amber)">Dashboard</span></h3>
+      </div>
+      <div class="demo-num a a1">02</div>
+    </div>
+    <div class="vid-box a a3" style="--blue:var(--amber);">
+      <video src="demo-dashboard.mp4" controls playsinline preload="none" onerror="this.style.display='none'"></video>
+      <div class="vid-ph">
+        <div class="vid-ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A90A8" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="vid-ph-label">demo-dashboard.mp4</div>
+      </div>
+    </div>
+    <p class="demo-desc a a4"><strong>Real-time incident feed updates instantly.</strong> Severity-coded, timestamped, actionable — as reports come in.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  DEMO 3 — Slack Notification              -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide demo" id="d3">
+    <div class="demo-hdr">
+      <div>
+        <p class="eyebrow a a1" style="color:var(--green)">Demo · 3 of 5</p>
+        <h3 class="demo-title a a2">Slack <span style="color:var(--green)">Notification</span></h3>
+      </div>
+      <div class="demo-num a a1">03</div>
+    </div>
+    <div class="vid-box a a3" style="--blue:var(--green);">
+      <video src="demo-slack.mp4" controls playsinline preload="none" onerror="this.style.display='none'"></video>
+      <div class="vid-ph">
+        <div class="vid-ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A90A8" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="vid-ph-label">demo-slack.mp4</div>
+      </div>
+    </div>
+    <p class="demo-desc a a4"><strong>Instant Slack alert within seconds.</strong> CRITICAL incidents trigger @channel immediately; others route quietly to the right team.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  DEMO 4 — Audit Trail                     -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide demo" id="d4">
+    <div class="demo-hdr">
+      <div>
+        <p class="eyebrow a a1">Demo · 4 of 5</p>
+        <h3 class="demo-title a a2">Audit <span>Trail</span></h3>
+      </div>
+      <div class="demo-num a a1">04</div>
+    </div>
+    <div class="vid-box a a3">
+      <video src="demo-audit.mp4" controls playsinline preload="none" onerror="this.style.display='none'"></video>
+      <div class="vid-ph">
+        <div class="vid-ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A90A8" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="vid-ph-label">demo-audit.mp4</div>
+      </div>
+    </div>
+    <p class="demo-desc a a4"><strong>Every action permanently recorded.</strong> Immutable, append-only log with full timestamps. CSV export ready. Fully compliant with Law 18-07.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  DEMO 5 — Full Flow                       -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide demo" id="d5">
+    <div class="demo-hdr">
+      <div>
+        <p class="eyebrow a a1" style="color:var(--ink-soft)">Demo · 5 of 5</p>
+        <h3 class="demo-title a a2">Full <span style="color:var(--ink)">Flow</span></h3>
+      </div>
+      <div class="demo-num a a1">05</div>
+    </div>
+    <div class="vid-box a a3" style="--blue:var(--ink);">
+      <video src="demo-fullflow.mp4" controls playsinline preload="none" onerror="this.style.display='none'"></video>
+      <div class="vid-ph">
+        <div class="vid-ph-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A90A8" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="vid-ph-label">demo-fullflow.mp4</div>
+      </div>
+    </div>
+    <p class="demo-desc a a4"><strong>End-to-end in under 2 minutes.</strong> QR scan → report → dashboard update → Slack → audit log. Zero friction. Zero silence.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S-VALUE — WHY THIS MATTERS               -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s-value">
+    <div class="shape-layer" id="sl-svalue"></div>
+    <p class="eyebrow a a1" style="justify-content:center;position:relative;z-index:2">Impact</p>
+    <p class="val-title a a2">Why This <span>Matters</span></p>
+    <div class="val-grid a a3">
+      <div class="val-item">
+        <div class="val-emoji">⏱</div>
+        <div class="val-head">Faster Response Time</div>
+        <div class="val-sub">Minutes, not days. Containment before lateral propagation becomes uncontrollable.</div>
+      </div>
+      <div class="val-item">
+        <div class="val-emoji">🧠</div>
+        <div class="val-head">Removes Confusion</div>
+        <div class="val-sub">Clear playbooks for every incident type. Everyone knows exactly what to do, and when.</div>
+      </div>
+      <div class="val-item">
+        <div class="val-emoji">🔐</div>
+        <div class="val-head">Stronger Security Posture</div>
+        <div class="val-sub">Structured reporting closes blind spots — known incidents are managed incidents.</div>
+      </div>
+      <div class="val-item">
+        <div class="val-emoji">⚖️</div>
+        <div class="val-head">Legal Compliance</div>
+        <div class="val-sub">Immutable audit trail satisfies Law 18-07 requirements out of the box.</div>
+      </div>
+      <div class="val-item">
+        <div class="val-emoji">📊</div>
+        <div class="val-head">Visibility & Accountability</div>
+        <div class="val-sub">Dashboards make incident trends visible. No more chaos managed on WhatsApp.</div>
+      </div>
+      <div class="val-item">
+        <div class="val-emoji">🚀</div>
+        <div class="val-head">Scalable for Any Org</div>
+        <div class="val-sub">Designed for SMEs, schools, public institutions. No prior security team required.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  S-END — CLOSE                            -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="slide" id="s-end">
+    <div class="bg-dot"></div>
+    <div class="shape-layer" id="sl-send"></div>
+    <p class="eyebrow a a1" style="justify-content:center;position:relative;z-index:2">Innobyte — Hackathon 2026</p>
+    <h2 class="a a2">BREAK<br>THE <span>SILENCE.</span></h2>
+    <p class="sub a a3">
+      Silent Fracture transforms fear into reflex,<br>
+      chaos into protocol,<br>
+      silence into audit trail.
+    </p>
+    <div class="credit a a4">
+      <b>Team Innobyte</b> &nbsp;·&nbsp; Next.js · Supabase · Vercel · Slack &nbsp;·&nbsp; v1.0 MVP
+    </div>
+  </div>
+
+</div><!-- /presentation -->
+
+<div id="nav">
+  <div class="nbtn" id="bp">&#8592;</div>
+  <div id="dots"></div>
+  <div class="nbtn" id="bn">&#8594;</div>
+</div>
+
+<script>
+// ─── SLIDE ORDER ─────────────────────────────────
+const SLIDES = ['s1','s2','s3','s4','s5','s6','s7','s8','s-feat','d1','d2','d3','d4','d5','s-value','s-end'];
+const N = SLIDES.length;
+let cur = 0;
+let busy = false;
+
+// ─── CURSOR ───────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+  setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 60);
+});
+document.querySelectorAll('.nbtn').forEach(b => {
+  b.addEventListener('mouseenter', () => { cursor.style.width='16px'; cursor.style.height='16px'; });
+  b.addEventListener('mouseleave', () => { cursor.style.width='8px';  cursor.style.height='8px';  });
+});
+
+// ─── BUILD DOTS ───────────────────────────────────
+const dotsEl = document.getElementById('dots');
+document.getElementById('ct').textContent = String(N).padStart(2,'0');
+for(let i = 0; i < N; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' on':'');
+  d.addEventListener('click', () => goTo(i));
+  dotsEl.appendChild(d);
+}
+
+function updateUI() {
+  document.getElementById('progress').style.width = ((cur+1)/N*100) + '%';
+  document.getElementById('cn').textContent = String(cur+1).padStart(2,'0');
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('on', i===cur));
+}
+
+// ─── TRANSITION ───────────────────────────────────
+const overlay = document.getElementById('fade-overlay');
+
+function goTo(idx) {
+  if(busy || idx === cur || idx < 0 || idx >= N) return;
+  busy = true;
+  overlay.classList.add('fade-in');
+  setTimeout(() => {
+    document.querySelectorAll('.slide')[cur].classList.remove('active');
+    document.querySelectorAll('.slide')[idx].classList.add('active');
+    cur = idx;
+    updateUI();
+    overlay.classList.remove('fade-in');
+    setTimeout(() => { busy = false; }, 300);
+  }, 280);
+}
+
+document.getElementById('bp').addEventListener('click', () => goTo(cur-1));
+document.getElementById('bn').addEventListener('click', () => goTo(cur+1));
+
+document.addEventListener('keydown', e => {
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); goTo(cur+1); }
+  if(['ArrowLeft','ArrowUp'].includes(e.key))        { e.preventDefault(); goTo(cur-1); }
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx) > 60) goTo(dx < 0 ? cur+1 : cur-1);
+}, {passive:true});
+
+updateUI();
+
+// ─── FLOATING SHAPES ──────────────────────────────
+// shape types: 'star','cross','sq','diamond','dot','ring','tri'
+// color variants: blue (default), amber, steel
+
+function makeStar(color) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width','10'); svg.setAttribute('height','10');
+  svg.setAttribute('viewBox','0 0 10 10');
+  // 4-pointed star polygon
+  const p = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  p.setAttribute('points','5,0 6.2,3.8 10,5 6.2,6.2 5,10 3.8,6.2 0,5 3.8,3.8');
+  p.setAttribute('fill', color || 'rgba(26,92,255,0.22)');
+  svg.appendChild(p);
+  return svg;
+}
+
+function makeDiamond(color) {
+  const div = document.createElement('div');
+  div.style.cssText = `width:6px;height:6px;background:${color||'rgba(26,92,255,0.18)'};transform:rotate(45deg)`;
+  return div;
+}
+
+function makeRing(color) {
+  const div = document.createElement('div');
+  div.style.cssText = `width:8px;height:8px;border-radius:50%;border:1.5px solid ${color||'rgba(26,92,255,0.2)'};background:transparent`;
+  return div;
+}
+
+function makeCross(color) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width','9'); svg.setAttribute('height','9');
+  svg.setAttribute('viewBox','0 0 9 9');
+  const r1 = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r1.setAttribute('x','3.5'); r1.setAttribute('y','0'); r1.setAttribute('width','2'); r1.setAttribute('height','9');
+  r1.setAttribute('fill', color||'rgba(26,92,255,0.2)'); r1.setAttribute('rx','1');
+  const r2 = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r2.setAttribute('x','0'); r2.setAttribute('y','3.5'); r2.setAttribute('width','9'); r2.setAttribute('height','2');
+  r2.setAttribute('fill', color||'rgba(26,92,255,0.2)'); r2.setAttribute('rx','1');
+  svg.appendChild(r1); svg.appendChild(r2);
+  return svg;
+}
+
+function makeDot(color) {
+  const div = document.createElement('div');
+  div.style.cssText = `width:4px;height:4px;border-radius:50%;background:${color||'rgba(26,92,255,0.2)'}`;
+  return div;
+}
+
+function makeTri(color) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width','8'); svg.setAttribute('height','8');
+  svg.setAttribute('viewBox','0 0 8 8');
+  const p = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  p.setAttribute('points','4,0 8,8 0,8');
+  p.setAttribute('fill', color||'rgba(26,92,255,0.15)');
+  svg.appendChild(p);
+  return svg;
+}
+
+const MAKERS = [makeStar, makeDiamond, makeRing, makeCross, makeDot, makeTri];
+
+// per-slide config: layerId, count, colors, spread
+const SLIDE_CONFIGS = {
+  'sl-s1':   { count:22, colors:['rgba(26,92,255,0.18)','rgba(26,92,255,0.12)','rgba(26,92,255,0.22)'], edgeOnly:false },
+  'sl-s2':   { count:12, colors:['rgba(26,92,255,0.14)','rgba(26,92,255,0.1)'], edgeOnly:true },
+  'sl-s2r':  { count:10, colors:['rgba(26,92,255,0.16)','rgba(26,92,255,0.1)'], edgeOnly:false },
+  'sl-s3':   { count:10, colors:['rgba(224,128,0,0.15)','rgba(26,92,255,0.12)'], edgeOnly:true },
+  'sl-s3r':  { count:8,  colors:['rgba(224,128,0,0.14)','rgba(26,92,255,0.12)'], edgeOnly:false },
+  'sl-s4':   { count:16, colors:['rgba(26,92,255,0.12)','rgba(26,92,255,0.08)'], edgeOnly:true },
+  'sl-s5':   { count:20, colors:['rgba(26,92,255,0.16)','rgba(26,92,255,0.1)','rgba(26,92,255,0.2)'], edgeOnly:false },
+  'sl-s6':   { count:14, colors:['rgba(26,92,255,0.14)','rgba(26,92,255,0.09)'], edgeOnly:true },
+  'sl-s7':   { count:14, colors:['rgba(26,92,255,0.15)','rgba(26,92,255,0.1)'], edgeOnly:true },
+  'sl-s8':   { count:12, colors:['rgba(26,92,255,0.12)','rgba(26,92,255,0.08)'], edgeOnly:true },
+  'sl-sfeat': { count:10, colors:['rgba(26,92,255,0.10)','rgba(26,92,255,0.06)'], edgeOnly:true },
+  'sl-svalue': { count:14, colors:['rgba(26,92,255,0.18)','rgba(255,255,255,0.04)'], edgeOnly:true },
+  'sl-send': { count:24, colors:['rgba(26,92,255,0.2)','rgba(26,92,255,0.13)','rgba(26,92,255,0.25)'], edgeOnly:false },
+};
+
+function rand(a,b){ return a + Math.random()*(b-a); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function spawnShapes(layerId, cfg) {
+  const layer = document.getElementById(layerId);
+  if (!layer) return;
+  const W = window.innerWidth, H = window.innerHeight;
+
+  for (let i = 0; i < cfg.count; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'fs';
+
+    const color = pick(cfg.colors);
+    const makerFn = pick(MAKERS);
+    const inner = makerFn(color);
+    wrap.appendChild(inner);
+
+    // position: if edgeOnly, keep near edges; else scatter everywhere
+    let x, y;
+    if (cfg.edgeOnly) {
+      const edge = Math.floor(rand(0,4));
+      if (edge===0){ x=rand(2,98); y=rand(2,18); }
+      else if (edge===1){ x=rand(2,98); y=rand(82,98); }
+      else if (edge===2){ x=rand(2,18); y=rand(2,98); }
+      else { x=rand(82,98); y=rand(2,98); }
+    } else {
+      x = rand(3,97); y = rand(5,95);
+    }
+
+    wrap.style.left = x + '%';
+    wrap.style.top  = y + '%';
+
+    const dur   = rand(6, 14);
+    const delay = rand(0, dur); // stagger by random offset so they don't all start together
+    const dx    = rand(-20, 20);
+    const dy    = rand(-40, -80);
+    const rot0  = rand(0, 360) + 'deg';
+    const rot1  = (parseFloat(rot0) + rand(-40, 40)) + 'deg';
+    const maxOp = rand(0.6, 1.0);
+
+    wrap.style.setProperty('--dur', dur + 's');
+    wrap.style.setProperty('--delay', delay + 's');
+    wrap.style.setProperty('--dx', dx + 'px');
+    wrap.style.setProperty('--dy', dy + 'px');
+    wrap.style.setProperty('--rot0', rot0);
+    wrap.style.setProperty('--rot1', rot1);
+    wrap.style.setProperty('--max-op', maxOp);
+    wrap.style.animationDuration = dur + 's';
+    wrap.style.animationDelay    = (-delay) + 's'; // negative delay = already mid-animation on load
+
+    layer.appendChild(wrap);
+  }
+}
+
+// Populate all shape layers
+Object.entries(SLIDE_CONFIGS).forEach(([id, cfg]) => spawnShapes(id, cfg));
+</script>
+</body>
+</html>
